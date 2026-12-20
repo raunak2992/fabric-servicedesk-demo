@@ -1,0 +1,7 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    dim_priority[priority],
+    "Breach", [SLA Breach %],
+    "Tickets", [Total Tickets]
+)
+ORDER BY [Breach] DESC

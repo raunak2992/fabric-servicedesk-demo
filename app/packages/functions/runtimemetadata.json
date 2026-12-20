@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "3.0",
+  "functions": [
+    {
+      "functionName": "applyTicketAction",
+      "delegateParameters": [
+        {
+          "name": "ticketId",
+          "type": "string",
+          "optional": false,
+          "hasDefault": false,
+          "position": 0,
+          "isFabricParameter": false
+        },
+        {
+          "name": "action",
+          "type": "TicketAction",
+          "optional": false,
+          "hasDefault": false,
+          "position": 1,
+          "isFabricParameter": false
+        },
+        {
+          "name": "ctx",
+          "type": "RayfinContext",
+          "optional": false,
+          "hasDefault": false,
+          "position": 2,
+          "isFabricParameter": false
+        }
+      ],
+      "contextAudiences": [],
+      "capabilities": []
+    },
+    {
+      "functionName": "getDeskStats",
+      "delegateParameters": [
+        {
+          "name": "ctx",
+          "type": "RayfinContext",
+          "optional": false,
+          "hasDefault": false,
+          "position": 0,
+          "isFabricParameter": false
+        }
+      ],
+      "contextAudiences": [],
+      "capabilities": []
+    },
+    {
+      "functionName": "runEscalationCheck",
+      "delegateParameters": [
+        {
+          "name": "ctx",
+          "type": "RayfinContext",
+          "optional": false,
+          "hasDefault": false,
+          "position": 0,
+          "isFabricParameter": false
+        }
+      ],
+      "contextAudiences": [],
+      "capabilities": []
+    },
+    {
+      "functionName": "createTicket",
+      "delegateParameters": [
+        {
+          "name": "input",
+          "type": "{\n    title: string; description: string; priority: TicketPriority; slaPlan: (typeof SLA_PLANS)[number];\n    productArea: (typeof PRODUCT_AREAS)[number]; issueType: (typeof ISSUE_TYPES)[number];\n    channel: (typeof CHANNELS)[number]; region: (typeof REGIONS)[number]; customerSegment: (typeof SEGMENTS)[number];\n  }",
+          "optional": false,
+          "hasDefault": false,
+          "position": 0,
+          "isFabricParameter": false
+        },
+        {
+          "name": "ctx",
+          "type": "RayfinContext",
+          "optional": false,
+          "hasDefault": false,
+          "position": 1,
+          "isFabricParameter": false
+        }
+      ],
+      "contextAudiences": [],
+      "capabilities": []
+    }
+  ]
+}

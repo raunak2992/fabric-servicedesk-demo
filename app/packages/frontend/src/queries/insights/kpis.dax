@@ -1,0 +1,10 @@
+EVALUATE
+ROW(
+    "Tickets", [Total Tickets],
+    "Resolved", [Resolved Tickets],
+    "Breach", [SLA Breach %],
+    "AvgRes", [Avg Resolution Time (hrs)],
+    "CSAT", [Avg CSAT],
+    "Reopen", [Reopen Rate],
+    "Backlog", [Backlog (End of Period)]
+)
