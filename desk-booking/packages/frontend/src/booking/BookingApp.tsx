@@ -231,7 +231,7 @@ export function BookingApp({ service, notice }: { service: BookingService; notic
             </>
           ) : (
             <Booker space={space} st={spaceStatus} day={day} hours={hours} setHours={(h) => { setHours(h); setProblem(null); }} saving={saving} loaded={loaded}
-              myDesk={b.myDesk} mine={b.mine} onBook={confirm} onCancel={(ref) => void b.cancel(ref)} />
+              myDesk={b.myDesk} mine={b.mine} onBook={confirm} onCancel={(ref) => { setProblem(null); void b.cancel(ref); }} />
           )}
           {problem && <p className="lh-problem" role="alert">{problem}</p>}
           <button className="lh-link" onClick={back}>{passHere ? `Back to level ${space.level}` : 'Change space'}</button>

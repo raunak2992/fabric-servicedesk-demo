@@ -15,7 +15,7 @@ Read the dry run first and check the workspace name. The app item is called `lan
 
 ## Fill it with mock data
 
-Open the app, then **My bookings**, **Mock data**, **Load mock data**. It writes about 370 spaces and 2,300 bookings through the data API, six at a time. If it stops, run it again: rows that exist are skipped. **Remove mock data** deletes only the mock rows you loaded.
+Open the app, then **My bookings**, **Mock data**, **Load mock data**. It writes about 370 spaces and 2,300 bookings through the data API, about five a second, so it takes about ten minutes. Faster loads were cut off by Fabric after about 950 rows, and the app could not read for some minutes. If it stops, run it again: rows that exist are skipped. **Remove mock data** deletes only the mock rows you loaded.
 
 ## Check after the first deploy
 

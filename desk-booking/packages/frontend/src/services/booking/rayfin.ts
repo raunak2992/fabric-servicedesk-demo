@@ -14,11 +14,39 @@ function normalize(r: unknown): BookingRecord {
   return { ...x, isDemo: String(x.isDemo) === 'true', createdAt: new Date(x.createdAt), hour: Number(x.hour), level: Number(x.level) };
 }
 
-async function pooled<T>(items: T[], size: number, run: (item: T) => Promise<void>, onProgress: (done: number, total: number) => void) {
-  let next = 0, done = 0;
-  await Promise.all(Array.from({ length: size }, async () => {
-    while (next < items.length) {
-      await run(items[next++]!);
+const wait = (ms: number) => new Promise<void>((resolve) => { setTimeout(resolve, ms); });
+
+/**
+ * Fabric stops answering a user who sends too many data calls in a short time. On 23 Dec 2026 a full-speed load
+ * (about 28 calls a second) was cut off after about 950 rows, and reads failed too for some minutes.
+ * So bulk work starts one call every `PACE_MS`, and all of it pauses when a call fails.
+ */
+const PACE_MS = 200;
+const PAUSES_MS = [15_000, 60_000, 120_000];
+
+async function paced<T>(items: T[], run: (item: T) => Promise<unknown>, onProgress: (done: number, total: number) => void) {
+  const SIZE = 4;
+  let next = 0, done = 0, slot = 0, pausedUntil = 0;
+  const turn = async () => {
+    for (;;) {
+      const now = Date.now();
+      const at = Math.max(now, slot, pausedUntil);
+      if (at === now) { slot = now + PACE_MS; return; }
+      await wait(at - now);
+    }
+  };
+  let stopped = false;
+  await Promise.all(Array.from({ length: SIZE }, async () => {
+    while (!stopped && next < items.length) {
+      const item = items[next++]!;
+      for (let attempt = 0; ; attempt++) {
+        await turn();
+        try { await run(item); break; } catch (cause) {
+          const pause = PAUSES_MS[attempt];
+          if (pause === undefined || stopped) { stopped = true; throw cause; }
+          pausedUntil = Math.max(pausedUntil, Date.now() + pause);
+        }
+      }
       onProgress(++done, items.length);
     }
   }));
@@ -113,16 +141,25 @@ export class RayfinBookingService implements BookingService {
     for (const d of days) for (const r of await this.day(d)) { have.add(r.slotKey); have.add(r.holderKey); }
     const jobs: (() => Promise<unknown>)[] = [
       ...SPACES.filter((s) => !haveSpace.has(s.code)).map((s) => () =>
-        c.data.Space.create({ code: s.code, name: s.name, kind: s.kind, level: s.level, capacity: s.capacity, screens: s.screens, isActive: true })),
+        c.data.Space.create({ code: s.code, name: s.name, kind: s.kind, level: s.level, capacity: s.capacity, screens: s.screens, isActive: true })
+          .catch(async (cause) => {
+            // Already there: the row was saved and only the answer was lost.
+            const [there] = await c.data.Space.select(['code']).where({ code: { eq: s.code } }).first(1).execute();
+            if (!there) throw cause;
+          })),
       ...days.flatMap((d, i) => mockBookingsForDay(d, i, me.id))
         .filter((r) => !have.has(r.slotKey) && !have.has(r.holderKey))
-        .map((r) => () => c.data.Booking.create(r)),
+        .map((r) => () => c.data.Booking.create(r).catch(async (cause) => {
+          // Saved but the answer was lost, or someone booked it meanwhile. Either way there is nothing to add.
+          const there = (await this.all({ slotKey: { eq: r.slotKey } })).length || (await this.all({ holderKey: { eq: r.holderKey } })).length;
+          if (!there) throw cause;
+        })),
     ];
-    await pooled(jobs, 6, async (job) => { await job(); }, onProgress);
+    await paced(jobs, (job) => job(), onProgress);
   }
 
   async removeMock(onProgress: (done: number, total: number) => void) {
     const c = await getRayfinClient();
-    await pooled(await this.mockRows(), 6, async (r) => { await c.data.Booking.delete({ id: r.id }); }, onProgress);
+    await paced(await this.mockRows(), (r) => c.data.Booking.delete({ id: r.id }), onProgress);
   }
 }

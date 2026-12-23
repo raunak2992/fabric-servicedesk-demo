@@ -19,7 +19,7 @@ export function MockDataPanel({ service, onChanged, onClose }: { service: Bookin
   return (
     <aside className="lh-sheet" aria-label="Mock data">
       <h2>Mock data</h2>
-      <p>Invented people and bookings for the next ten working days, so the building does not look empty. Real bookings are never changed.</p>
+      <p>Invented people and bookings for the next ten working days, so the building does not look empty. Real bookings are never changed. A full load takes about ten minutes, because Fabric limits how fast an app may write. Keep this page open.</p>
       <p role="status">{busy ?? (count === null ? 'Counting' : `${count} mock bookings loaded`)}</p>
       {failed && <p className="lh-problem" role="alert">Not everything was saved. Run it again to pick up where it stopped.</p>}
       {service.mode === 'fabric' && (
